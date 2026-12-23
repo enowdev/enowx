@@ -1,0 +1,8 @@
+   Tip: Use /tangent to explore a side quest in a separate conversation — /tangent ls lists and switches between them.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ✧ What's new: Cloud sessions, specs, expanded hooks, improved trust model and memory.
+ ctrl+o to expand
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+enowx-probe · auto · ◔ 1%                                                                                   /tmp/kprobe2
+›  ask a question or describe a task ↵
+                                                                               /sessions to resume · /copy to clipboard

@@ -47,7 +47,7 @@ const GOAClaudeTools = "Read,Grep,Glob,Edit,Write,NotebookEdit"
 // only (GOAArgs).
 func GOALimitsTools(id string) bool {
 	switch id {
-	case "claude", "claude-agent-teams", "openclaude":
+	case "claude", "claude-agent-teams", "openclaude", "kiro":
 		return true
 	}
 	return false
@@ -56,7 +56,8 @@ func GOALimitsTools(id string) bool {
 // GOAArgs are the arguments that start agent id as GOA: guide in place of
 // the Guide (GOAGuide and the features'), enowX's MCP server (program
 // exe, "mcp") and, for Claude Code, only its tools for files; Codex runs its
-// commands read-only. Other agents get the guide alone.
+// commands read-only; Kiro runs a profile of enowX's (goa_kiro.go). Other
+// agents get the guide alone.
 func GOAArgs(id, exe, guide string) []string {
 	args := guideArgsWith(id, guide, goaGuideFile(guide))
 	server := map[string]any{"command": exe, "args": []string{"mcp"}, "env": map[string]string{proto.EnvGOA: "1"}}
@@ -78,6 +79,9 @@ func GOAArgs(id, exe, guide string) []string {
 			"-c", `mcp_servers.enowx.env={ENOWX_GOA="1"}`,
 			"-c", `mcp_servers.enowx.env_vars=["ENOWX_SESSION","ENOWX_HOME","ENOWX_BIN"]`,
 			"-c", `mcp_servers.enowx.default_tools_approval_mode="approve"`)
+	case "kiro":
+		// Its profile has its guide, its tools and its hooks.
+		args = append(args, kiroGOAArgs(exe, goaGuideFile(guide)())...)
 	default:
 		// Those whose tools it can't limit still get enowX's: delegating needs them.
 		args = append(args, ToolArgs(id, exe)...)
@@ -108,8 +112,8 @@ func goaGuideFile(guide string) func() string {
 // GOANote is the line GOA's first prompt starts with when agent id's
 // command line takes no guide: where its guide is.
 func GOANote(id, guide string) string {
-	if IsOpenCode(id) {
-		return "" // its config has the guide as its prompt
+	if IsOpenCode(id) || IsKiro(id) {
+		return "" // its config, or profile, has the guide as its prompt
 	}
 	if len(guideArgsWith(id, guide, func() string { return "" })) > 0 {
 		return ""

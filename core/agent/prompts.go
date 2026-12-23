@@ -69,7 +69,7 @@ var (
 var interruptedShown = regexp.MustCompile(`(?i)interrupted\s*·\s*what should .+ do instead\?`)
 
 // workingShown are what agents show while they work: no fallback then.
-var workingShown = regexp.MustCompile(`(?i)esc (to )?interrupt|ctrl\+c to (interrupt|stop)|[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]`)
+var workingShown = regexp.MustCompile(`(?i)esc (to )?interrupt|ctrl\+c to (interrupt|stop)|kiro is working|[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]`)
 
 // PromptShown reads what screen asks, from its bottom, where an agent asks;
 // ok false when it asks nothing listed.
@@ -164,7 +164,7 @@ func bareMark(lines []string) int {
 
 // emptyPlaceholder is what composers show, dim, when nothing is typed in them. A
 // terminal's text can't tell dim from typed, so only these exact words count.
-var emptyPlaceholder = regexp.MustCompile(`^[│|┃]?\s*[❯›>]\s*(Ask Codex to do anything|Type your message or @path/to/file|Try "[^"]*")\s*[│|┃]?$`)
+var emptyPlaceholder = regexp.MustCompile(`^[│|┃]?\s*[❯›>]\s*(Ask Codex to do anything|Type your message or @path/to/file|Try "[^"]*"|ask a question or describe a task\s*↵?)\s*[│|┃]?$`)
 
 // PromptEmpty says the screen shows a composer with no draft in it, sure of it: what
 // it can't read counts as a draft, for nothing to be sent with one.

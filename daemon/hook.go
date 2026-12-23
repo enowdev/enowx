@@ -128,7 +128,7 @@ func withDaemon(timeout time.Duration, f func(c *client.Client)) {
 }
 
 // agentEvent reads event from what an agent's hook gets on stdin (Claude
-// Code's and Codex's share their fields): the prompt, the tool, its
+// Code's, Codex's and Kiro's share their fields): the prompt, the tool, its
 // command or the file it touches, and whether it failed.
 func agentEvent(event string, data []byte) proto.HookEvent {
 	var in struct {
@@ -142,12 +142,16 @@ func agentEvent(event string, data []byte) proto.HookEvent {
 		Mode     string          `json:"permission_mode"`
 		Scratch  string          `json:"scratchpad_dir"`
 		Last     string          `json:"last_assistant_message"`
+		Answer   string          `json:"assistant_response"` // Kiro's, at a turn's end
 		Source   string          `json:"source"`
 		Convo    string          `json:"session_id"`
 		Tasks    json.RawMessage `json:"background_tasks"`
 	}
 	_ = json.Unmarshal(data, &in)
 	ev := hooks.ToolEvent(event, in.Tool, in.Input, in.Cwd)
+	if in.Last == "" {
+		in.Last = in.Answer
+	}
 	ev.Prompt, ev.PermissionMode, ev.Scratchpad, ev.LastMessage, ev.Failed = in.Prompt, in.Mode, in.Scratch, in.Last, in.Event == "PostToolUseFailure" || in.Error != ""
 	ev.Source, ev.Conversation, ev.BackgroundTasks = in.Source, in.Convo, countOf(in.Tasks)
 	return ev

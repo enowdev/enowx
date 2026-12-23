@@ -1,0 +1,5 @@
+ ✧ What's new: Cloud sessions, specs, expanded hooks, improved trust model and memory.
+ ctrl+o to expand
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+enowx-probe · auto · ◔ 3%                                                                                   /tmp/kprobe2
+› a draft here

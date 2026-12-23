@@ -2,6 +2,7 @@ package goa
 
 import (
 	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 
@@ -47,6 +48,25 @@ rm x`, false},
 		{"WebFetch", "", false},
 		{"mcp__other__x", "", false},
 		{"mcp__enowxevil__x", "", false},
+		// Kiro's names, as its hooks report them (CLI 2.33.1 and its --v3).
+		{"@enowx/goa_board", "", true},
+		{"mcp_enowx_goa_board", "", true},
+		{"read", "", true},
+		{"read_file", "", true},
+		{"grep_search", "", true},
+		{"write", "create", true},
+		{"str_replace", "", true},
+		{"tool_load", `{"tool_ids":["enowx::goa_board","enowx::goa_delegate"]}`, true},
+		{"tool_load", `{"tool_ids":["enowx::goa_board","probe::echo"]}`, false},
+		{"tool_call", `{"tool_id":"github::create_issue","arguments":{}}`, false},
+		{"tool_load", `{}`, false},
+		{"@probe/echo", "", false},
+		{"mcp_probe_echo", "", false},
+		{"execute_bash", `go version`, false},
+		{"execute_bash", `"$ENOWX_BIN" goa board`, true},
+		{"code", "", false},
+		{"use_aws", "", false},
+		{"subagent", "", false},
 	}
 	for _, c := range cases {
 		if ok, why := Allowed(c.tool, c.command, bin); ok != c.ok {
@@ -95,6 +115,17 @@ func TestLevels(t *testing.T) {
 	}
 	if l, _ := LevelOf("aider"); l != proto.GOAWatched {
 		t.Errorf("aider: %s", l)
+	}
+	// Kiro: its GOA profile's hooks hold it, and it starts with its tools for files.
+	want := proto.GOAEnforced
+	if runtime.GOOS == "windows" {
+		want = proto.GOALimited // its hooks are POSIX shell
+	}
+	if l, _ := LevelOf("kiro"); l != want {
+		t.Errorf("kiro: %s, want %s", l, want)
+	}
+	if NotProven("kiro") != "" {
+		t.Error("kiro isn't offered")
 	}
 }
 
