@@ -397,6 +397,15 @@ func (c *Client) Input(id, text string, paste, enter bool) error {
 	return c.Call(proto.MethodSessionInput, proto.SessionInputParams{ID: id, Text: text, Paste: paste, Enter: enter}, nil)
 }
 
+// Deliver types text into session id once for key, then Enter, as the Chat sends a
+// message (proto.SessionInputParams.Key): asked again with the same key, it gives the
+// first's result and types nothing.
+func (c *Client) Deliver(id, key, text string, paste bool) (proto.SessionInputResult, error) {
+	var res proto.SessionInputResult
+	err := c.Call(proto.MethodSessionInput, proto.SessionInputParams{ID: id, Text: text, Paste: paste, Enter: true, Key: key}, &res)
+	return res, err
+}
+
 // Attach attaches to a session and returns its stream, which a terminal
 // uses as its Conn.
 func (c *Client) Attach(id string) (*Stream, error) {

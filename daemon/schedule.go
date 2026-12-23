@@ -230,6 +230,7 @@ func (s *Server) startQueued() {
 // the scheduler, and types its first prompt once it is ready.
 func (s *Server) began(sess *session.Session, command []string, typed string) {
 	s.agentModes.forget(sess.ID()) // a new process says its own
+	s.deliveries.drop(sess.ID())   // and has an input box of its own
 	s.persist.update(sess, command)
 	_, isAgent := agent.Find(sess.Info().Agent)
 	if isAgent {
@@ -293,6 +294,9 @@ func (s *Server) input(p proto.SessionInputParams) error {
 	}
 	if s.agentGone(p.ID) {
 		return fmt.Errorf("session %s: its agent has ended and only its shell is left, so nothing was typed", p.ID)
+	}
+	if p.Key != "" && p.Enter {
+		return s.deliver(sess, p)
 	}
 	text := p.Text
 	if p.Paste {

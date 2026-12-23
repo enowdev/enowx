@@ -176,6 +176,7 @@ type Session struct {
 	state      string                  // what the agent's hooks last said (proto.State*)
 	background []proto.BackgroundAgent // agents in its process tree but its own: Manager.SetBackground
 	stateAt    time.Time               // when they said it
+	asks       uint64                  // how many times they said waiting (Mark)
 	shown      string                  // the state last reported to OnUpdate
 	prompt     string
 	typed      []rune // the line being typed, until the first prompt is known
@@ -201,6 +202,21 @@ func (s *Session) DoneFor(now time.Time) time.Duration {
 		}
 	}
 	return now.Sub(since)
+}
+
+// InputMark is what a delivery of the Chat looks at around its paste
+// (daemon/deliver.go).
+type InputMark struct {
+	State string    // what the agent's hooks last said (proto.State*)
+	Asks  uint64    // how many times they said waiting
+	Input time.Time // when the session was last typed into
+}
+
+// Mark is the session's InputMark now.
+func (s *Session) Mark() InputMark {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return InputMark{State: s.state, Asks: s.asks, Input: s.lastInput}
 }
 
 // ID returns the session's ID.
@@ -671,6 +687,9 @@ func (m *Manager) SetState(s *Session, state string) error {
 	s.mu.Lock()
 	if state == proto.StateDone && s.state != proto.StateDone {
 		s.meta.FinishedAt = now.UnixMilli()
+	}
+	if state == proto.StateWaiting {
+		s.asks++
 	}
 	s.state, s.stateAt = state, now
 	changed := s.stateChanged(now)

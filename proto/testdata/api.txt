@@ -2321,8 +2321,10 @@ field SessionInfo.worktree bool
 field SessionInputParams.enter bool
 field SessionInputParams.from string
 field SessionInputParams.id string
+field SessionInputParams.key string
 field SessionInputParams.paste bool
 field SessionInputParams.text string
+field SessionInputResult.keyed bool
 field SessionInputResult.sent bool
 field SessionInputResult.woken bool
 field SessionMember.account string
