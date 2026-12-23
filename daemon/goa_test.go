@@ -13,6 +13,7 @@ import (
 
 	"github.com/enowx/enowx/client"
 	"github.com/enowx/enowx/core/agent"
+	"github.com/enowx/enowx/core/goa"
 	"github.com/enowx/enowx/core/rag"
 	"github.com/enowx/enowx/core/session"
 	"github.com/enowx/enowx/proto"
@@ -68,6 +69,19 @@ func TestGOAControlsAnotherHostEndToEnd(t *testing.T) {
 	}
 	if info := worker.Info(); info.Project != proj || info.GOAWorker != g.ID {
 		t.Fatalf("the worker: project %q, works for %q", info.Project, info.GOAWorker)
+	}
+	// It isn't told of other sessions nor given their tools: it works, and reports.
+	var st proto.FeaturesState
+	if err := connect(t, b, nil).Call(proto.MethodFeaturesList, proto.FeaturesParams{Session: task.Session}, &st); err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range st.Features {
+		if slices.Contains(goa.WorkerOff, f.ID) && f.On {
+			t.Errorf("the worker has %s on", f.ID)
+		}
+	}
+	if guide := b.guideFor(worker.Meta()); strings.Contains(guide, `"$ENOWX_BIN" spawn --agent`) {
+		t.Error("the worker is told how to spawn sessions")
 	}
 	if !slices.ContainsFunc(b.projects.List(), func(p proto.ProjectInfo) bool { return p.Path == proj }) {
 		t.Fatal("the project wasn't opened on B")

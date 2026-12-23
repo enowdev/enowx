@@ -39,3 +39,18 @@ func NotProven(id string) string {
 	}
 	return "not tested yet to hold GOD of Agents to delegating: it runs on Claude Code, Codex and OpenCode"
 }
+
+// WorkerOff are the features a worker GOA starts goes without: starting,
+// reading, talking to and controlling other sessions. Told of them, a small
+// model takes itself for the one in charge and watches instead of working
+// (#51). goa report is asked in its prompt, and stays.
+var WorkerOff = []string{"agents", "peek", "control", "goa"}
+
+// WorkerFeatures are the feature switches of a session GOA starts.
+func WorkerFeatures() map[string]bool {
+	out := map[string]bool{}
+	for _, id := range WorkerOff {
+		out[id] = false
+	}
+	return out
+}
