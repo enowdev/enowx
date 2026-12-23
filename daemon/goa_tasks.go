@@ -282,7 +282,7 @@ func (s *Server) goaQueuedFailed(t proto.GOATask, why string) {
 func (s *Server) goaSpawn(p proto.GOADelegateParams, t proto.GOATask) (proto.SessionInfo, error) {
 	c := proto.SessionCreateParams{Agent: t.Agent, Project: p.Project, Prompt: p.Prompt, Model: t.Model, Effort: t.Effort,
 		Name: nonEmpty(p.Title, goa.TitleOf(p.Prompt)), BranchMode: proto.BranchNone, SkipPermissions: p.SkipPermissions,
-		GOAWorker: nonEmpty(p.From, s.goaID()), Cols: 120, Rows: 40}
+		GOAWorker: nonEmpty(p.From, s.goaID()), Features: goa.WorkerFeatures(), Cols: 120, Rows: 40}
 	if p.Branch != "" {
 		c.BranchMode, c.Branch = proto.BranchNew, p.Branch
 	}
