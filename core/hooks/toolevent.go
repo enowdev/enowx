@@ -29,6 +29,16 @@ func ToolEvent(event, tool string, input []byte, cwd string) proto.HookEvent {
 			ev.Paths = append(ev.Paths, relTo(cwd, v))
 		}
 	}
+	// Kiro's read (CLI 2.x) names its files in a list of operations.
+	if ops, ok := in["operations"].([]any); ok {
+		for _, op := range ops {
+			if m, ok := op.(map[string]any); ok {
+				if v, ok := m["path"].(string); ok && v != "" {
+					ev.Paths = append(ev.Paths, relTo(cwd, v))
+				}
+			}
+		}
+	}
 	if ev.Command == "" && len(ev.Paths) == 0 {
 		ev.Command = strings.TrimSpace(string(input))
 	}

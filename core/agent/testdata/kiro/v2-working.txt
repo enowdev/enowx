@@ -1,0 +1,8 @@
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ✧ What's new: Cloud sessions, specs, expanded hooks, improved trust model and memory.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  › Write the file z.txt containing ok, then say done.
+ᗦ Thinking... (esc to cancel)
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+enowx-probe · auto · ◔ 3%                                                                                   /tmp/kprobe2
+›  Kiro is working · 1s · Type to steer · Ctrl+S to queue

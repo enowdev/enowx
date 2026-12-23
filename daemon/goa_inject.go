@@ -161,11 +161,11 @@ func (s *Server) goaTakeOf(lines []goaLine) (string, int) {
 	return text, n
 }
 
-// goaHookLines gives GOA's agent what waits for it in the hook it is in, and says a
-// turn's end goes on to take it.
+// goaHookLines gives GOA's agent what waits for it in the hook it is in, where that
+// hook's output is read, and says a turn's end goes on to take it.
 func (s *Server) goaHookLines(sess *session.Session, info proto.SessionInfo, ev proto.HookEvent, d *proto.HookDecision) bool {
 	// One whose hook calls take no text back has them typed in, when idle.
-	if !info.GOA || d.Block || agent.IsBuiltin(info.Agent) {
+	if !info.GOA || d.Block || agent.IsBuiltin(info.Agent) || !agent.GOAHookContext(info.Agent, ev.Event) {
 		return false
 	}
 	switch ev.Event {

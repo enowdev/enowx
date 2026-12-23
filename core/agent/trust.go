@@ -11,7 +11,8 @@ import (
 // first prompt doesn't wait behind the question.
 
 var (
-	trustQuestion = regexp.MustCompile(`(?i)\btrust\b.*\?`)
+	// Kiro V3 asks without a question mark: "This folder can contain hooks, …".
+	trustQuestion = regexp.MustCompile(`(?i)\btrust\b.*\?|this folder can contain hooks`)
 	// The selected option of a list, marked as agents mark it.
 	selected = regexp.MustCompile(`^\s*[>❯›▶]\s*\S`)
 	// An option that says yes, selected or not.
