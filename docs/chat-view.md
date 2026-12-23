@@ -34,6 +34,8 @@ Beside a wide conversation, **Your messages** lists the user's messages, the one
 
 A message sent shows in the same frame, the composer emptied, without waiting for the host or the agent's file; the entry the agent records takes its row, with nothing doubled. While the agent is busy it says it waits for the agent. If it couldn't reach the session, or stays unrecorded for 45 seconds with the agent free, it says so and offers Retry and Edit, which puts it back in the composer with its files. A command (`/model`) shows no bubble: agents don't record those as messages.
 
+A message goes through the host as one delivery, with a key of its own that Retry sends again (`session.input` with `key`, `daemon/deliver.go`): the host types it once, and a retry whose first answer was lost gets that answer, nothing typed twice. A delivery types nothing while the agent asks something (answer it in the terminal, then Retry), and once its text is in, presses Enter only if the agent didn't start asking something in the 300 ms the paste is given to show, even if it asked and was answered in that time. Held back, the text stays in the agent's input box, and further messages are refused until the session is typed into (the user sending or clearing it in the terminal) or its program starts again. These checks are made around the paste, not with it: the screen can still change between the last one and the Enter. A host from before this ignores the key and types as it always did.
+
 The outline of the user's messages stands at the conversation's side when the column leaves room for it. A column running the frame's width (GOD of Agents') gives up that side; otherwise the outline folds to a button in the chat's corner.
 
 ## Claude Platform's chat

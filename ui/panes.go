@@ -2,7 +2,6 @@ package ui
 
 import (
 	"cmp"
-	"errors"
 	"slices"
 	"time"
 
@@ -88,9 +87,6 @@ func (a *App) quietly(fn func()) {
 	}
 	mygo.RunOnMain(fn)
 }
-
-// errNotAttached is what withPane's failure comes to.
-var errNotAttached = errors.New("the session isn't attached yet")
 
 // unloadPanes leaves the terminals out of sight. It runs on the main thread, and what
 // asks for it is followed by a frame, so a terminal on screen was seen just now however

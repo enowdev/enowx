@@ -1,6 +1,8 @@
 package chatview
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"path/filepath"
 	"strings"
 	"time"
@@ -23,6 +25,7 @@ const outgoingLost = 45 * time.Second
 
 // outgoing is a message on its way. It belongs to the main thread.
 type outgoing struct {
+	key    string // the delivery's, the same each time it is sent again
 	text   string
 	files  []string
 	at     time.Time // sent, or last seen with the agent busy
@@ -50,7 +53,7 @@ func (ch *Chat) outgoingSend(o Options, text string, files []string) {
 		o.Send(text, files)
 		return
 	}
-	m := &outgoing{text: text, files: files, after: ch.base + len(ch.entries)}
+	m := &outgoing{key: deliveryKey(), text: text, files: files, after: ch.base + len(ch.entries)}
 	ch.out = append(ch.out, m)
 	ch.outgoingGo(o, m)
 }
@@ -62,11 +65,18 @@ func (ch *Chat) outgoingGo(o Options, m *outgoing) {
 		o.Send(m.text, m.files)
 		return
 	}
-	o.Deliver(m.text, m.files, func(err error) {
+	o.Deliver(m.key, m.text, m.files, func(err error) {
 		if err != nil {
 			m.failed = err.Error()
 		}
 	})
+}
+
+// deliveryKey names a message's delivery, so a retry types it once only.
+func deliveryKey() string {
+	var b [12]byte
+	_, _ = rand.Read(b[:])
+	return hex.EncodeToString(b[:])
 }
 
 // outgoingBack takes m out of the list and puts it in the composer, to change.

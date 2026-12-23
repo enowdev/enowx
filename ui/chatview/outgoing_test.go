@@ -50,7 +50,7 @@ func TestCommandShowsNoBubble(t *testing.T) {
 func TestOutgoingFails(t *testing.T) {
 	ch := New()
 	var done func(error)
-	o := Options{Deliver: func(_ string, _ []string, d func(error)) { done = d }}
+	o := Options{Deliver: func(_, _ string, _ []string, d func(error)) { done = d }}
 	ch.outgoingSend(o, "hello", []string{"/tmp/a.png"})
 	done(errors.New("no connection"))
 	m := ch.out[0]

@@ -104,6 +104,12 @@ type SessionInputParams struct {
 	// From is the session sending it, when one does (enowx send): GOD of Agents'
 	// makes its target one it follows.
 	From string `json:"from,omitempty"`
+	// Key, when set, makes it one delivery (the Chat's message): typed once
+	// whatever how often it is asked with the same key, a retry getting the
+	// first's result; its Enter not pressed if the agent's state changed while
+	// the paste settled; refused while an earlier one's text, typed and not
+	// sent, may still be in the agent's input box. See docs/chat-view.md.
+	Key string `json:"key,omitempty"`
 }
 
 // SessionInputResult is what came of MethodSessionInput. Sent: it went in, which a
@@ -112,6 +118,8 @@ type SessionInputParams struct {
 type SessionInputResult struct {
 	Sent  bool `json:"sent"`
 	Woken bool `json:"woken,omitempty"`
+	// Keyed: the daemon kept Key, which one from before it ignores.
+	Keyed bool `json:"keyed,omitempty"`
 }
 
 // SessionInfo describes a session.
