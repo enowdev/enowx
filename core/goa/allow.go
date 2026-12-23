@@ -1,6 +1,7 @@
 package goa
 
 import (
+	"encoding/json"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -8,14 +9,18 @@ import (
 
 // metaTools are an agent's own tools that do no work: loading enowX's
 // tools, keeping a to-do list, asking the user.
-var metaTools = map[string]bool{"ToolSearch": true, "TodoWrite": true, "AskUserQuestion": true, "ListMcpResourcesTool": true, "ReadMcpResourceTool": true}
+var metaTools = map[string]bool{"ToolSearch": true, "TodoWrite": true, "AskUserQuestion": true, "ListMcpResourcesTool": true, "ReadMcpResourceTool": true,
+	"todo_list": true}
 
 // readTools and editTools are agents' tools for a file: GOA reads a
 // project's context and writes what is small itself, and hands the rest
 // over. An edit is the user's to allow, as their agent asks.
 var (
-	readTools = map[string]bool{"Read": true, "Grep": true, "Glob": true, "LS": true, "NotebookRead": true}
-	editTools = map[string]bool{"Edit": true, "Write": true, "MultiEdit": true, "NotebookEdit": true, "apply_patch": true}
+	readTools = map[string]bool{"Read": true, "Grep": true, "Glob": true, "LS": true, "NotebookRead": true,
+		// Kiro's, in CLI 2.x then V3.
+		"read": true, "glob": true, "grep": true, "read_file": true, "list_directory": true, "file_search": true, "grep_search": true}
+	editTools = map[string]bool{"Edit": true, "Write": true, "MultiEdit": true, "NotebookEdit": true, "apply_patch": true,
+		"write": true, "fs_write": true, "str_replace": true, "fs_append": true, "delete_file": true}
 )
 
 // Allowed says whether GOA may make a tool call: one of enowX's MCP tools,
@@ -24,8 +29,13 @@ var (
 // what was refused.
 func Allowed(tool, command, bin string) (ok bool, why string) {
 	switch {
-	case tool == "mcp__enowx" || strings.HasPrefix(tool, "mcp__enowx__"):
+	case EnowxTool(tool):
 		return true, ""
+	case kiroLoaders[tool]:
+		if kiroLoadsEnowx(command) {
+			return true, ""
+		}
+		return false, "GOD of Agents loads and calls enowX's tools only; hand this to a session (goa delegate)"
 	case metaTools[tool], readTools[tool], editTools[tool]:
 		return true, ""
 	case command != "" && isShellTool(tool):
@@ -37,9 +47,52 @@ func Allowed(tool, command, bin string) (ok bool, why string) {
 	return false, "GOD of Agents reads and edits files and uses enowX's tools; " + tool + " is refused. Hand this to a session (goa delegate)"
 }
 
+// EnowxTool says tool is one of enowX's MCP tools, as each agent names them: Claude
+// Code and Codex mcp__enowx__x, Kiro @enowx/x (CLI 2.x) and mcp_enowx_x (V3).
+func EnowxTool(tool string) bool {
+	return tool == "mcp__enowx" || strings.HasPrefix(tool, "mcp__enowx__") ||
+		strings.HasPrefix(tool, "@enowx/") || strings.HasPrefix(tool, "mcp_enowx_")
+}
+
+// kiroLoaders are Kiro V3's tools loading and calling tools found by its search,
+// whose input names them as server::tool.
+var kiroLoaders = map[string]bool{"tool_load": true, "tool_call": true}
+
+// kiroLoadsEnowx says a loader's input (JSON) names enowX's tools and no other.
+func kiroLoadsEnowx(input string) bool {
+	var in map[string]any
+	if json.Unmarshal([]byte(input), &in) != nil {
+		return false
+	}
+	var ids []string
+	for _, k := range []string{"tool_id", "tool_ids", "tool", "tool_name", "name", "id"} {
+		switch v := in[k].(type) {
+		case string:
+			ids = append(ids, v)
+		case []any:
+			for _, x := range v {
+				id, ok := x.(string)
+				if !ok {
+					return false
+				}
+				ids = append(ids, id)
+			}
+		}
+	}
+	if len(ids) == 0 {
+		return false
+	}
+	for _, id := range ids {
+		if !strings.HasPrefix(id, "enowx::") && !EnowxTool(id) {
+			return false
+		}
+	}
+	return true
+}
+
 // agentSettings are what an agent loads from a folder when it starts there: hooks and
 // plugins run as programs, and they could give it back what GOA lacks.
-var agentSettings = map[string]bool{".claude": true, ".codex": true, ".opencode": true, ".mcp.json": true, "opencode.json": true, "opencode.jsonc": true}
+var agentSettings = map[string]bool{".claude": true, ".codex": true, ".opencode": true, ".kiro": true, ".mcp.json": true, "opencode.json": true, "opencode.jsonc": true}
 
 // EditInside says whether tool, if it edits, stays in GOA's folder dir: its files only,
 // through whatever links lead there, and not its agent's settings. Paths are relative to
@@ -118,7 +171,7 @@ func readCommand(command string) bool {
 // give theirs.
 func isShellTool(tool string) bool {
 	switch strings.ToLower(tool) {
-	case "bash", "shell", "exec_command", "local_shell", "container.exec", "run_shell_command", "terminal":
+	case "bash", "shell", "exec_command", "local_shell", "container.exec", "run_shell_command", "terminal", "execute_bash", "execute_pwsh":
 		return true
 	}
 	return false

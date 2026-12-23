@@ -206,8 +206,14 @@ func (s *Server) goaHook(info proto.SessionInfo, ev proto.HookEvent) (d proto.Ho
 		// Reading needs no asking, unless of a secret, which stays the user's even in a mode
 		// that asks nothing, as Claude Code's always is here; an edit, in its folder alone,
 		// goes by the mode.
-		if why := goa.Urgent(ev.Tool, ev.Command, ev.Paths); why != "" && agent.AlwaysSkips(info.Agent) && !strings.HasPrefix(ev.Tool, "mcp__") {
-			return proto.HookDecision{Ask: true, Reason: "GOD of Agents asks: " + why}, false
+		if why := goa.Urgent(ev.Tool, ev.Command, ev.Paths); why != "" && !strings.HasPrefix(ev.Tool, "mcp__") && !goa.EnowxTool(ev.Tool) {
+			if !agent.GOAHookAsks(info.Agent) {
+				// Its hook can't have it ask, and its own rules let it read unasked.
+				return proto.HookDecision{Block: true, Reason: "GOD of Agents doesn't read this unasked: " + why + ". Ask the user to show it, or hand it to a session (goa delegate)"}, true
+			}
+			if agent.AlwaysSkips(info.Agent) {
+				return proto.HookDecision{Ask: true, Reason: "GOD of Agents asks: " + why}, false
+			}
 		}
 		d.Approve = goa.ReadOnly(ev.Tool, ev.Command) && goa.Urgent(ev.Tool, ev.Command, ev.Paths) == ""
 		return d, false

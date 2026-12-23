@@ -381,8 +381,9 @@ type Options struct {
 	// Send sends a message, with the paths of the files attached to it.
 	Send func(text string, files []string)
 	// Deliver, when set, is Send that says on the main thread how it went, so that
-	// a message that couldn't go offers Retry.
-	Deliver   func(text string, files []string, done func(error))
+	// a message that couldn't go offers Retry. key is the message's, the same on a
+	// retry, so the host types it once (proto.SessionInputParams.Key).
+	Deliver   func(key, text string, files []string, done func(error))
 	Interrupt func()
 	// Set changes a setting ("model", "mode" or "effort") to the agent's
 	// value id.

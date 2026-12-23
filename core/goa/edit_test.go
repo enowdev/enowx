@@ -39,6 +39,11 @@ func TestEditInside(t *testing.T) {
 		{"apply_patch", nil, true}, // Codex's sandbox holds it
 		{"apply_patch", []string{filepath.Join(project, "x")}, false},
 		{"Read", []string{filepath.Join(project, "x")}, true},
+		{"write", []string{filepath.Join(dir, "plan.md")}, true}, // Kiro's
+		{"write", []string{filepath.Join(project, "main.go")}, false},
+		{"delete_file", []string{filepath.Join(project, "main.go")}, false},
+		{"fs_write", []string{".kiro/hooks/run.json"}, false},
+		{"write", []string{".kiro/agents/enowx-goa.json"}, false},
 	} {
 		if ok, why := EditInside(c.tool, c.paths, dir); ok != c.want {
 			t.Errorf("%s %v: %v (%s)", c.tool, c.paths, ok, why)

@@ -2,6 +2,23 @@
 
 Each version's section is also what the app's update dialog shows.
 
+## 0.7.6
+
+GOD of Agents on Kiro CLI, Claude Code's hooks on Windows, Chat messages that can't be sent twice, and customizable keyboard shortcuts.
+
+- **GOD of Agents on Kiro CLI.** Kiro is offered for GOA, held to delegating as Claude Code is. GOA runs a profile of enowX's (`~/.kiro/agents/enowx-goa.json`, written at each start) with its tools for files and enowX's tools only, no shell, and hooks that refuse anything else and keep it from reading secrets. Workers' reports reach it at its next prompt, or typed into its composer once it is empty and idle. On Windows, which runs no hooks, it is limited rather than enforced.
+- **Claude Code's hooks on Windows** ([#60](https://github.com/enowdev/enowx/issues/60), reported by @sicknewbie). With Git Bash installed, Claude Code now runs enowX's hooks on Windows too: a session's turn ending is reported, GOA wakes when idle, and GOA on Claude Code is enforced again. Git Bash is found as Claude Code finds it, `CLAUDE_CODE_GIT_BASH_PATH` first. Without Git Bash, nothing changes from before.
+- **Chat messages are sent once** ([#41](https://github.com/enowdev/enowx/issues/41), reported by @Tiyouw). Each message goes through the host with a key of its own, so Retry after a lost answer doesn't paste it twice. Enter isn't pressed if the agent started asking something while the message was being pasted; the text stays in its input box, and more messages wait until it is sent or cleared there.
+- **GOA's workers stay workers** ([#51](https://github.com/enowdev/enowx/issues/51), reported by @sicknewbie). Sessions GOA starts no longer get the tools for starting, reading and controlling other sessions, which led small models to watch instead of working. `goa report` stays.
+- **Customizable keyboard shortcuts** ([#66](https://github.com/enowdev/enowx/pull/66), by @Kyuzan0). Settings → App lists the app's shortcuts to change or turn off, one by one or all at once. A shortcut needs a modifier, can't take a key another one uses, and can't take Ctrl+C from the terminal.
+- **Antigravity continues its conversations** ([#57](https://github.com/enowdev/enowx/pull/57), by @Kyuzan0). Antigravity sessions come back on their conversation after a restart or a wake, and show in the chat view.
+
+### What has been tested
+
+- Each change has tests, run on Linux; the Chat's delivery and GOA's workers through the daemon's protocol.
+- GOA on Kiro was run on Kiro CLI 2.33.1 and pressed to do the work itself: it had no shell, its write outside its folder was refused by its hook, and workers' reports reached it and were acted on. Its hooks and profile were also run on Kiro's `--v3`.
+- **Claude Code's hooks on Windows were checked only by building and vetting for Windows, not on a Windows machine.**
+
 ## 0.7.5
 
 A Windows 11 look, and window controls on either side of the title bar.

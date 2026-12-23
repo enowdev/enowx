@@ -111,9 +111,11 @@ func (a *App) chatViewSending(c *ui.Context, s proto.SessionInfo, shown func() b
 	if send == nil {
 		send = func(text string, files []string) { a.sendWithFiles(s.ID, text, files) }
 	}
-	var deliver func(string, []string, func(error))
+	var deliver func(string, string, []string, func(error))
 	if tw.send == nil {
-		deliver = func(text string, files []string, done func(error)) { a.deliverToSession(s.ID, text, files, done) }
+		deliver = func(key, text string, files []string, done func(error)) {
+			a.deliverToSession(s.ID, key, text, files, done)
+		}
 	}
 	spent, spentTip := "", ""
 	if t, ok := a.sessionTokens(s.ID); ok {
@@ -280,8 +282,10 @@ func (a *App) sendWithFiles(id, text string, files []string) {
 	a.pasteToSession(id, msg)
 }
 
-// deliverToSession is sendWithFiles saying on the main thread how it went.
-func (a *App) deliverToSession(id, text string, files []string, done func(error)) {
+// deliverToSession is sendWithFiles saying on the main thread how it went. It goes
+// through the host, by key, so a retry of a message whose answer was lost doesn't
+// type it twice, and Enter isn't pressed into a question the agent started asking.
+func (a *App) deliverToSession(id, key, text string, files []string, done func(error)) {
 	msg := text
 	if len(files) > 0 {
 		msg = strings.Join(files, " ")
@@ -290,27 +294,18 @@ func (a *App) deliverToSession(id, text string, files []string, done func(error)
 		}
 	}
 	paste := len(files) > 0 || strings.Contains(msg, "\n")
-	p := a.panes[id]
-	if p == nil {
-		a.inputThroughDaemon(id, msg, paste, done)
+	cl := a.client
+	if cl == nil {
+		done(errors.New("not connected to the host"))
 		return
 	}
-	if paste {
-		msg = "\x1b[200~" + msg + "\x1b[201~"
-	}
-	a.withPane(id, func(p *pane) {
-		go func() {
-			_, err := p.stream.Write([]byte(msg))
-			if err == nil {
-				time.Sleep(50 * time.Millisecond) // as writeThenEnter
-				_, err = p.stream.Write([]byte("\r"))
-			}
-			if err != nil {
-				err = fmt.Errorf("couldn't reach the session: %s", client.Explain(err))
-			}
-			a.onMain(func() { done(err) })
-		}()
-	}, func() { done(errNotAttached) })
+	go func() {
+		_, err := cl.Deliver(id, key, msg, paste)
+		if err != nil {
+			err = fmt.Errorf("couldn't send it: %s", client.Explain(err))
+		}
+		a.onMain(func() { done(err) })
+	}()
 }
 
 // inputThroughDaemon types msg into session id, then Enter, for a session whose

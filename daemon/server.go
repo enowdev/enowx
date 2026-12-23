@@ -44,11 +44,12 @@ type Server struct {
 	exitsLogged  sync.Map // session IDs whose end is in the log
 	pipes        pipelines
 	autos        automations
-	hooks        *hookEngine // the user's hooks (hooks.go)
-	control      controlLog  // requests made through host.call (hostcontrol.go)
-	agentModes   agentModes  // what agents' hooks last said of their permission mode (agentmode.go)
-	modeSwitches sync.Map    // session ID → *sync.Mutex: one mode switch at a time, as two pressing the key at once could end on a mode neither asked for (switchMode)
-	modelFloors  sync.Map    // session ID → modelFloor: where its transcript stood as its model was switched (session_settings.go)
+	hooks        *hookEngine    // the user's hooks (hooks.go)
+	control      controlLog     // requests made through host.call (hostcontrol.go)
+	agentModes   agentModes     // what agents' hooks last said of their permission mode (agentmode.go)
+	modeSwitches sync.Map       // session ID → *sync.Mutex: one mode switch at a time, as two pressing the key at once could end on a mode neither asked for (switchMode)
+	modelFloors  sync.Map       // session ID → modelFloor: where its transcript stood as its model was switched (session_settings.go)
+	deliveries   deliveryLedger // the Chat's messages, typed once each (deliver.go)
 	// WorktreeRoot is where worktrees are created.
 	WorktreeRoot string
 	// Hash is the SHA-256 of the executable the daemon started from

@@ -86,7 +86,7 @@ var sessionHandlers = map[string]handler{
 			}
 			return c.srv.input(p)
 		})
-		return proto.SessionInputResult{Sent: err == nil, Woken: woken}, err
+		return proto.SessionInputResult{Sent: err == nil, Woken: woken, Keyed: p.Key != ""}, err
 	}),
 	proto.MethodSessionRewind: with(func(c *conn, p proto.SessionRewindParams) (any, error) {
 		return ok, c.srv.rewind(p)

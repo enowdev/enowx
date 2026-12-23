@@ -1,0 +1,16 @@
+                                              https://kiro.dev/docs/cli/v3/
+               Tip: Press Ctrl+V or run /paste to attach an image from your clipboard to the conversation.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ✧ What's new: Cloud sessions, specs, expanded hooks, improved trust model and memory.
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  › Write the file z.txt containing ok, then say done.
+↓ Write /tmp/kprobe2/z.txt
+  added 1 line in z.txt
+     1+  ok
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ write requires approval
+ ❯ Yes, single permission
+   Trust, always allow in this session
+   No (Tab to edit)
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ esc to close · ↑↓ to navigate · ↵ to select · Tab to edit

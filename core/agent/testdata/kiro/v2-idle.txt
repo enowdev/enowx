@@ -1,0 +1,5 @@
+ ctrl+o to expand
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+enowx-probe · auto · ◔ 3%                                                                                   /tmp/kprobe2
+›  ask a question or describe a task ↵
+                                                                                                     /copy to clipboard

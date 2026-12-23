@@ -31,7 +31,7 @@ More agents, started the same way; their flags are those their documentation giv
 | Pi | `pi` | last argument | — | — | [docs](https://pi.dev) |
 | OMP | `omp` | last argument | `--auto-approve` | `--continue` | [docs](https://omp.sh) |
 | Prime Agent | `prime-agent` | `--` | — | — | [docs](https://github.com/PrimeIntellect-ai/prime-agent) |
-| Antigravity | `agy` | `--prompt-interactive` | `--dangerously-skip-permissions` | — | [docs](https://antigravity.google/docs/cli-overview) |
+| Antigravity | `agy` | `--prompt-interactive` | `--dangerously-skip-permissions` | `--continue`, `--conversation ID` | [docs](https://antigravity.google/docs/cli-overview) |
 | Aider | `aider` | typed in once it shows its input | `--yes-always` | — | [docs](https://aider.chat/docs/) |
 | Goose | `goose --version` | typed in once it shows its input | `GOOSE_MODE=auto` in its environment · always `GOOSE_MODE=auto` | — | [docs](https://block.github.io/goose/docs/quickstart/) |
 | Amp | `amp` | typed in once it shows its input | `--dangerously-allow-all` | — | [docs](https://ampcode.com/manual#install) |
@@ -100,7 +100,7 @@ The session list shows each agent as working, needing input, done with its turn,
 | Codex | `-c notify=[…]`: a `/bin/sh` wrapper that reports done, then runs the user's own `notify` from `config.toml` with Codex's argument; `-c hooks.<Event>=[…]`, trusted by enowX in `config.toml` | end of each turn → done; `UserPromptSubmit`, `PostToolUse` → working; `PermissionRequest` → needs input | Codex `notify` config (`agent-turn-complete`), Codex hooks docs; checked on 0.164.0 |
 | Every other agent | — | screen only | |
 
-Typing into an agent that asked something, or pressing Enter after it finished, ends that state; a working agent whose screen stood still for 15 s (interrupted, say) goes back to its screen. Hooks are POSIX shell, so on Windows every agent goes by its screen.
+Typing into an agent that asked something, or pressing Enter after it finished, ends that state; a working agent whose screen stood still for 15 s (interrupted, say) goes back to its screen. Hooks are POSIX shell: on Windows, Claude Code runs them in Git Bash (`"shell": "bash"`, found as Claude Code finds it, `CLAUDE_CODE_GIT_BASH_PATH` first), and without Git Bash, as every other agent there, goes by its screen.
 
 When an agent comes to need input or finishes its turn in a session you aren't looking at, the app shows a desktop notification; clicking it opens the session.
 
@@ -186,7 +186,7 @@ A guide of real size is tens of thousands of characters, with a project's rules 
 | Continue | `--rule` with a path ("a file path, hub slug, or string content") | none passed | none passed | Its CLI's own options in `@continuedev/cli` 1.5.47; its docs' pages don't list it |
 | Kimi | none: a line after the first prompt | `--mcp-config-file` | none passed | [command](https://moonshotai.github.io/kimi-cli/en/reference/kimi-command.html) |
 | GitHub Copilot | a file of its home | `--additional-mcp-config=@path` | none passed | [CLI reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference) |
-| Codex | **No file form:** inline. `model_instructions_file` replaces its built-in instructions, and profiles live in `$CODEX_HOME` | short, inline (`-c mcp_servers.enowx.*`) | hooks inline, none on Windows | [config reference](https://developers.openai.com/codex/config-reference) |
+| Codex | **No file form:** inline. `model_instructions_file` replaces its built-in instructions, and profiles live in `$CODEX_HOME` | short, inline (`-c mcp_servers.enowx.*`) | hooks inline, none on Windows (its notify is `/bin/sh`) | [config reference](https://developers.openai.com/codex/config-reference) |
 | Qoder CLI, Qoder CLI China | **No file form:** inline | none passed | none passed | [CLI reference](https://docs.qoder.com/cli/cli-reference) |
 | Qwen Code | **No file form:** inline. `QWEN_SYSTEM_MD` replaces its prompt | none passed | none passed | [settings](https://qwenlm.github.io/qwen-code-docs/en/users/configuration/settings/) |
 | CodeBuddy | **No file form:** inline. `--system-prompt-file` replaces its prompt, in print mode only | none passed | none passed | [CLI reference](https://www.codebuddy.ai/docs/cli/cli-reference) |
@@ -274,7 +274,7 @@ Each session keeps the version its agent last got (`SessionInfo.Rules`, saved wi
 | Gemini CLI, Ante, MiMo Code, ZCode, Pi, Goose, Amp, Crush, Command Code, Mistral Vibe, Rovo Dev, Jcode | A block of a file of its home says to run `"$ENOWX_BIN" guide`, which prints them | The same | The same | Only when it runs the guide |
 | Cursor, Kimi, Trae, Muse, DeepSeek Harness, Codebuff, Freebuff, Hermes, OpenClaw | A line after the first prompt, and a block in the project, say to run the guide. Kimi's MCP server gives them too | The same | The same | Only when it runs the guide |
 
-On Windows, whose agents have no hooks, Claude Code and Codex go as the rows without one. A tab's agent gets what its session's would. The Notes and Canvas pages' agents get no project's rules. Rules with nothing new are never sent again by a hook: only a change, a compaction or a resume sends them, once. What goes through a hook or the guide has any secret masked, as the guide's file does. Rules over 8,000 characters don't go in a hook's answer, as an agent cuts what is long: it says to read `RULES.md` in the session's folder.
+On Windows, where only Claude Code with Git Bash has hooks, Codex and a Claude Code without Git Bash go as the rows without one. A tab's agent gets what its session's would. The Notes and Canvas pages' agents get no project's rules. Rules with nothing new are never sent again by a hook: only a change, a compaction or a resume sends them, once. What goes through a hook or the guide has any secret masked, as the guide's file does. Rules over 8,000 characters don't go in a hook's answer, as an agent cuts what is long: it says to read `RULES.md` in the session's folder.
 
 These rows come from the code and tests with stand-in agents, not from real sessions of each agent, as the table above says.
 
@@ -335,7 +335,7 @@ The session list, `sessions` and `ls` show each agent session's project, path an
 
 ## Skipping permission prompts
 
-New session's **Skip permission prompts**, offered for agents other than Claude Code, starts an agent in its mode that asks nothing. Sessions the user doesn't start by hand follow it only where nothing would hear a prompt: an agent with no hooks (OpenCode and most others; every agent on Windows), started as GOD of Agents, its worker, or the chat of a note or a canvas (`SkipUnheard`). Codex tells enowX it is asking, so GOA's workers of it stay as `goa delegate` said (`--yolo`), and GOA answers. `goa start --yolo` is the same default on the command line.
+New session's **Skip permission prompts**, offered for agents other than Claude Code, starts an agent in its mode that asks nothing. Sessions the user doesn't start by hand follow it only where nothing would hear a prompt: an agent with no hooks (OpenCode and most others; on Windows every agent but Claude Code with Git Bash), started as GOD of Agents, its worker, or the chat of a note or a canvas (`SkipUnheard`). Codex tells enowX it is asking, so GOA's workers of it stay as `goa delegate` said (`--yolo`), and GOA answers. `goa start --yolo` is the same default on the command line.
 
 The mode is the one a session shows ("skips permission prompts"), and stays through resuming and waking. An agent with no keys for its mode (OpenCode) takes it only as it starts: `switch --mode` says so.
 
