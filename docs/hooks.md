@@ -41,7 +41,7 @@ The **Log** tab shows the latest 200 runs since the daemon started, with what ea
 | `notify` | a notification was sent to the apps (`kind`, `text`), as `enowx notify sound` does | the host | the host |
 | `schedule` | the hook's own Schedule came round ("hourly", "daily 09:00", "weekdays 18:30", "weekly mon 08:00"), in a project's folder for a project's hook | the host | the host |
 
-`HookSupport` in `core/agent` keeps this table, and the dialog shows it under the event. Hooks are POSIX shell, so on Windows only the events seen from outside run.
+`HookSupport` in `core/agent` keeps this table, and the dialog shows it under the event. Hooks are POSIX shell, so on Windows only Claude Code runs them, in Git Bash; without Git Bash, and for every other agent there, only the events seen from outside run.
 
 ## Conditions
 

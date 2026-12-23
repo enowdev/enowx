@@ -75,7 +75,7 @@ func TrustCodexHooks(home string) error {
 	if home == "" {
 		home = codexHome()
 	}
-	if home == "" || !hooksSupported() {
+	if home == "" || !hooksSupported("codex") {
 		return nil
 	}
 	path := filepath.Join(home, "config.toml")

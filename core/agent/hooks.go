@@ -40,7 +40,7 @@ func eventCommand(event, state string) string {
 // and replace none of it. See docs/agents.md and docs/hooks.md.
 func HookArgs(id string) []string {
 	id = Base(id)
-	if !hooksSupported() {
+	if !hooksSupported(id) {
 		return nil
 	}
 	switch id {
@@ -61,6 +61,8 @@ type agentHook struct {
 	// AsyncRewake runs it in the background, and wakes Claude Code on exit code 2,
 	// even when idle, its stderr shown as a system reminder.
 	AsyncRewake bool `json:"asyncRewake,omitempty"`
+	// Shell is the shell Claude Code runs it in (hookShell): "" for its default.
+	Shell string `json:"shell,omitempty"`
 }
 
 // agentMatcher is a group of handlers for the events matcher matches.
@@ -87,7 +89,7 @@ func claudeHookArgs() []string {
 }
 
 func claudeHooks() map[string][]agentMatcher {
-	return map[string][]agentMatcher{
+	hooks := map[string][]agentMatcher{
 		"SessionStart":       {on("", proto.HookSessionStart, "", waitTimeout)},
 		"UserPromptSubmit":   {on("", proto.HookPromptStart, proto.StateWorking, waitTimeout)},
 		"PreToolUse":         {on("", proto.HookToolBefore, "", waitTimeout)},
@@ -99,6 +101,14 @@ func claudeHooks() map[string][]agentMatcher {
 		"PreCompact":         {on("", proto.HookCompact, "", waitTimeout)},
 		"SessionEnd":         {on("", proto.HookSessionEnd, "", 5)},
 	}
+	for _, groups := range hooks {
+		for _, g := range groups {
+			for i := range g.Hooks {
+				g.Hooks[i].Shell = hookShell
+			}
+		}
+	}
+	return hooks
 }
 
 // goaWakeSeconds is how long a hook waiting to wake GOA waits, as Claude Code enforces
@@ -110,11 +120,11 @@ const goaWakeSeconds = 24 * 60 * 60
 // Code, through a hook waiting in the background, which wakes it on exit code 2.
 // Armed at each start and each turn's end; the daemon heeds the latest.
 func GOAHookArgs(id string) []string {
-	if !hooksSupported() || Base(id) != "claude" {
+	if !hooksSupported(id) || Base(id) != "claude" {
 		return HookArgs(id)
 	}
 	hooks := claudeHooks()
-	wake := agentMatcher{Hooks: []agentHook{{Type: "command", Command: `[ -z "$` + EnvBin + `" ] || "$` + EnvBin + `" hook --wake`, Timeout: goaWakeSeconds, AsyncRewake: true}}}
+	wake := agentMatcher{Hooks: []agentHook{{Type: "command", Command: `[ -z "$` + EnvBin + `" ] || "$` + EnvBin + `" hook --wake`, Timeout: goaWakeSeconds, AsyncRewake: true, Shell: hookShell}}}
 	for _, event := range []string{"SessionStart", "UserPromptSubmit", "Stop"} {
 		hooks[event] = append(hooks[event], wake)
 	}
