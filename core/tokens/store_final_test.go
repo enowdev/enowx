@@ -152,8 +152,10 @@ func TestCostsAreExact(t *testing.T) {
 func TestRecount(t *testing.T) {
 	dir := t.TempDir()
 	s := Open(dir)
-	d1 := time.Now().Add(-72 * time.Hour)
-	d2 := time.Now().Add(-48 * time.Hour)
+	// At noon, so an hour either side stays in its day whenever the test runs.
+	now := time.Now()
+	noon := time.Date(now.Year(), now.Month(), now.Day(), 12, 0, 0, 0, now.Location())
+	d1, d2 := noon.AddDate(0, 0, -3), noon.AddDate(0, 0, -2)
 	stored := []Call{
 		{ID: "claude:m1", Time: d1, Output: 1, Session: "s1", Agent: "claude", Layer: proto.TokenLayerRecords},
 		{ID: "claude:gone", Time: d2, Output: 7, Agent: "claude", Layer: proto.TokenLayerRecords},
