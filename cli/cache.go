@@ -79,7 +79,7 @@ func (r runner) cacheShow(report proto.CacheReport) error {
 			size = "not offered"
 		}
 		fmt.Fprintf(w, "%s\t%s\t%s\n", k.ID, size, k.Name)
-		if k.PerItem {
+		if k.PerItem || k.Info {
 			for _, it := range k.Items {
 				line := it.Note
 				if it.Blocked != "" {

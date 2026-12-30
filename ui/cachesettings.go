@@ -229,12 +229,12 @@ func (a *App) cacheKindCard(c *ui.Context, cs *cacheSettings, k proto.CacheKind)
 		if k.Warning != "" {
 			widget.CardNote(c, k.Warning, 0).TextColor(theme.Warning)
 		}
-		if !k.PerItem || len(k.Items) == 0 {
+		if !(k.PerItem || k.Info) || len(k.Items) == 0 {
 			return
 		}
 		widget.CardLines(c, func() {
 			for i, it := range k.Items {
-				a.cacheItemLine(c.Key(it.Path), cs, it, i == 0)
+				a.cacheItemLine(c.Key(it.Path), cs, it, i == 0, k.Info)
 			}
 		})
 	})
@@ -253,8 +253,8 @@ func cacheSize(k proto.CacheKind) string {
 }
 
 // cacheItemLine is one item of a kind picked item by item: its date and state, and its
-// box unless it can't go now.
-func (a *App) cacheItemLine(c *ui.Context, cs *cacheSettings, it proto.CacheItem, first bool) {
+// box unless it can't go now. A kind only shown (info) has no box.
+func (a *App) cacheItemLine(c *ui.Context, cs *cacheSettings, it proto.CacheItem, first, info bool) {
 	sub := textfmt.Bytes(uint64(it.Bytes))
 	if !it.When.IsZero() {
 		sub += " · " + it.When.Local().Format("2 Jan 2006")
@@ -266,7 +266,7 @@ func (a *App) cacheItemLine(c *ui.Context, cs *cacheSettings, it proto.CacheItem
 		sub += " · " + it.Blocked
 	}
 	widget.CardLine(c, first, it.Name, sub, func() {
-		if it.Blocked != "" {
+		if it.Blocked != "" || info {
 			return
 		}
 		picked := cs.on[it.Path]
