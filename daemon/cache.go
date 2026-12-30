@@ -30,7 +30,16 @@ func (s *Server) cacheEnv(olderDays int) cacheclean.Env {
 		RemoveWorktree: removeWorktree,
 		Canvases:       s.cacheCanvases,
 		ThinCanvas:     s.cacheThinCanvas,
+		SessionName:    s.cacheSessionName,
 	}
+}
+
+// cacheSessionName is what session id is called, "" when this host has no such session.
+func (s *Server) cacheSessionName(id string) string {
+	if sess, err := s.sessions.Get(id); err == nil {
+		return sess.Info().Name
+	}
+	return ""
 }
 
 // cacheInUse names a session that isn't ended whose folder is at or under path.
