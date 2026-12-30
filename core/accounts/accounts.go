@@ -29,6 +29,10 @@ type kind struct {
 	env  string   // the variable naming the home
 	home string   // the default home, under the user's
 	own  []string // what in it is the account's, not shared
+	// shared, when set, is all that is linked from the default home: what is meant
+	// to be the same whichever account is used. Anything else, a database and its
+	// journals, sockets, caches, what is new in a later version, stays the home's own.
+	shared []string
 	// docsOnly: read from the agent's docs and never signed in, so a team's
 	// member gets none: a variable it didn't honor would hand them the
 	// host's user's sign-in.
@@ -40,7 +44,12 @@ var kinds = map[string]kind{
 	// .claude.json holds who is signed in; its backups would offer the
 	// default account's back.
 	"claude": {env: "CLAUDE_CONFIG_DIR", home: ".claude", own: []string{".credentials.json", ".claude.json", ".claude.json.lock", "backups"}},
-	"codex":  {env: "CODEX_HOME", home: ".codex", own: []string{"auth.json"}},
+	// Its settings and its conversations (rollout files, whose writer locks stay beside
+	// them) are shared; its SQLite databases and their journals are not: two homes on
+	// one database's WAL corrupt it.
+	"codex": {env: "CODEX_HOME", home: ".codex", own: []string{"auth.json"}, shared: []string{
+		"config.toml", "AGENTS.md", "AGENTS.override.md", "prompts", "skills", "rules", "memories",
+		"sessions", "archived_sessions", "history.jsonl"}},
 	// https://www.kimi.com/code/docs/en/kimi-code-cli/configuration/data-locations.html
 	"kimi": {env: "KIMI_CODE_HOME", home: ".kimi-code", own: []string{"credentials"}, docsOnly: true},
 	// https://docs.mistral.ai/mistral-vibe/terminal/configuration
@@ -331,8 +340,11 @@ func share(k kind, home string) error {
 	if err != nil {
 		return err
 	}
+	if err := refuseRuntimeLinks(k, src, home); err != nil {
+		return err
+	}
 	for _, e := range entries {
-		if slices.Contains(k.own, e.Name()) {
+		if slices.Contains(k.own, e.Name()) || k.shared != nil && !slices.Contains(k.shared, e.Name()) {
 			continue
 		}
 		link := filepath.Join(home, e.Name())
@@ -344,4 +356,38 @@ func share(k kind, home string) error {
 		_ = os.Symlink(filepath.Join(src, e.Name()), link)
 	}
 	return nil
+}
+
+// refuseRuntimeLinks fails when home, an account's, holds a link into the default
+// home src of something that isn't shared: a database's journal linked as an earlier
+// version did would be written by two agents at once. It changes nothing: the links
+// are named, for the user to remove (a link goes without its target).
+func refuseRuntimeLinks(k kind, src, home string) error {
+	if k.shared == nil {
+		return nil
+	}
+	entries, err := os.ReadDir(home)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return nil
+		}
+		return err
+	}
+	var bad []string
+	for _, e := range entries {
+		if e.Type()&os.ModeSymlink == 0 || slices.Contains(k.shared, e.Name()) {
+			continue
+		}
+		target, err := os.Readlink(filepath.Join(home, e.Name()))
+		if err != nil {
+			continue
+		}
+		if rel, err := filepath.Rel(src, target); err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+			bad = append(bad, e.Name())
+		}
+	}
+	if len(bad) == 0 {
+		return nil
+	}
+	return fmt.Errorf("accounts: %s holds links into %s that it must not share (%s): remove them (rm each, the link only) and start again", home, src, strings.Join(bad, ", "))
 }
