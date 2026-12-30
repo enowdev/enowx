@@ -2,6 +2,20 @@
 
 Each version's section is also what the app's update dialog shows.
 
+## 0.7.7
+
+Canvases from another host show up without a restart, Codex accounts stop sharing their databases, and Clean cache says where the rest of the disk went.
+
+- **Synced canvases show at once** ([#70](https://github.com/enowdev/enowx/issues/70), reported by @Tiyouw). A canvas created or changed on another host reached this device's files but not the Canvas page until the app restarted. A sync that changes a canvas now sends the list again, and the canvas itself to a view of it that is open.
+- **Codex accounts keep their databases apart** ([#37](https://github.com/enowdev/enowx/issues/37), reported by @Tiyouw). An account's home linked everything of `~/.codex` but `auth.json`, SQLite databases and their journals included, so two homes could write one database's journal. It now shares only settings and conversations (`config.toml`, `AGENTS.md`, `prompts`, `skills`, `rules`, `memories`, `sessions`, `archived_sessions`, `history.jsonl`); everything else, a later version's files too, stays in each home. **A home an earlier version already linked is refused, with the links named and left as they are:** remove each (`rm`, the link only; its target stays) and start the session again. After a restart, a session whose account can't be prepared comes back stopped, not started as the default account.
+- **What takes the disk, in Clean cache** ([#52](https://github.com/enowdev/enowx/issues/52), by @sicknewbie). Two lists, shown only: the largest sessions by what enowX keeps of each, by name, and the databases and conversations agents keep of their own (OpenCode's, Kilo Code's and MiMo Code's databases, Claude Code's and Codex's conversations, Codex's databases, Kiro's sessions). `enowx-app cache` shows them too. enowX doesn't compact an agent's database: that needs it to itself, and fails the agent's own writes while it runs. Canvas's Pick Element isn't in this version.
+- A test of the token recount that failed in the hour before midnight UTC now runs at noon.
+
+### What has been tested
+
+- Each change has tests: the sync through the daemon's events, the accounts' homes with the default's files and a legacy link, a restart with an account that can't be prepared, the lists on files laid out as the agents do.
+- **Not run on a real second host or a real Codex with two accounts:** canvases synced between two machines and a Codex home that had linked its databases. The tests build those states by hand.
+
 ## 0.7.6
 
 GOD of Agents on Kiro CLI, Claude Code's hooks on Windows, Chat messages that can't be sent twice, and customizable keyboard shortcuts.
