@@ -301,6 +301,11 @@ func (s *Server) restore() {
 			// waits, stopped, to be continued, rather than start as another.
 			s.logger().Warn("could not restore a session's config", "id", r.ID, "err", err)
 			spec.Exited, spec.ExitCode, spec.Command = true, -1, r.Command
+		} else if accountEnv, err := s.agentEnv(spec.Meta); err != nil {
+			// Not started as the default account, whose sign-in and conversations
+			// aren't its: stopped, to be continued once the account can be prepared.
+			s.logger().Warn("could not restore a session's account", "id", r.ID, "err", err)
+			spec.Exited, spec.ExitCode, spec.Command = true, -1, r.Command
 		} else {
 			spec.Meta.Config = run.sessionInfo()
 			spec.Env = append(spec.Env, run.environ()...)
@@ -309,11 +314,7 @@ func (s *Server) restore() {
 				env, names := s.restartVaultEnv(r.ID, spec.Meta)
 				spec.Env, spec.Meta.Creds = append(append(spec.Env, env...), run.environ()...), names // its config's API over any key lent
 			}
-			if env, err := s.agentEnv(spec.Meta); err == nil {
-				spec.Env = append(spec.Env, env...)
-			} else {
-				s.logger().Warn("could not restore a session's account", "id", r.ID, "err", err)
-			}
+			spec.Env = append(spec.Env, accountEnv...)
 			if preset, ok := agent.Find(r.Agent); ok && len(r.Restart) > 0 && len(preset.Continue) > 0 {
 				// The command saved has the hooks and guide of the daemon
 				// that saved it.

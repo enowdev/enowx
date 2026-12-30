@@ -3592,6 +3592,7 @@ value CanvasOpHTMLText=html.text
 value CanvasOpMeta=meta
 value CanvasOpPick=pick
 value CanvasOpReference=reference
+value CanvasOpSynced=synced
 value CanvasOpen=open
 value CanvasPause=pause
 value CanvasResume=resume

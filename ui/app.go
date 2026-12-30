@@ -247,13 +247,13 @@ type App struct {
 	budget        *budgetForm // setting a session's budget
 	agentLimit    *agentsForm // setting the host's limit of agents at once
 	shortcutsForm *shortcutDialogState
-	usage      usageview.Meter
-	usageShown bool          // the Resource usage page was shown last frame
-	tok        tokensState   // token usage: the Tokens tab, sessions' badges (tokens.go)
-	goa        goaApp        // GOD of Agents mode (goa.go)
-	blurred    bool          // the window isn't the focused one
-	unfocused  atomic.Bool   // the same, for goroutines
-	winCtl     windowControl // what the window buttons act on, when not win (tests)
+	usage         usageview.Meter
+	usageShown    bool          // the Resource usage page was shown last frame
+	tok           tokensState   // token usage: the Tokens tab, sessions' badges (tokens.go)
+	goa           goaApp        // GOD of Agents mode (goa.go)
+	blurred       bool          // the window isn't the focused one
+	unfocused     atomic.Bool   // the same, for goroutines
+	winCtl        windowControl // what the window buttons act on, when not win (tests)
 	// retrying counts the tries to connect again to retryHost after its
 	// connection dropped; 0 when not retrying.
 	retrying  int

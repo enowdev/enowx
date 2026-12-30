@@ -55,6 +55,10 @@ type Env struct {
 	// ThinCanvas thins the versions of the canvas in that folder to its latest keep,
 	// and says what that freed.
 	ThinCanvas func(folder string, keep int) (int64, error)
+	// Home is the user's home, where the agents keep theirs; "" is this process's.
+	Home string
+	// SessionName is what a session is called, "" when it isn't known.
+	SessionName func(id string) string
 }
 
 func (e Env) older() time.Time {
@@ -85,7 +89,7 @@ func Size(p string) int64 {
 // List says what the folder takes, and what can go of it.
 func List(e Env) proto.CacheReport {
 	r := proto.CacheReport{Total: Size(e.Dir)}
-	for _, k := range []func(Env) proto.CacheKind{screenshots, reviews, unslopRuns, traffic, helperFolders, logs, trash, canvasVersions, backups, worktrees, syncCopies} {
+	for _, k := range []func(Env) proto.CacheKind{screenshots, reviews, unslopRuns, traffic, helperFolders, logs, trash, canvasVersions, backups, worktrees, syncCopies, sessionStorage, agentStores} {
 		kind := k(e)
 		for _, it := range kind.Items {
 			if it.Blocked == "" && !kind.Info {
