@@ -1,0 +1,22 @@
+
+                                                                   ████████████
+                                                                      ██  ██       ▄▀▀▄ █▀▄▀▄ █▀▀▄
+                                                                      ██  ██       ▀▄▄▀ █ █ █ █▄▄▀
+                                                                      ▒▒  ██                  █
+                                                                          ██       v19.9.0
+
+                                                Tip: `/copy code` grabs the last code block to your clipboard — `/copy
+                                                               cmd` grabs the last shell/python command
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ What's New
+
+ Updated to v19.9.0 · 27 changes in 1 release
+ 3 breaking changes · 5 added · 6 changed · 13 fixed · Use /changelog for details.
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+ Connected to MCP servers: rea, ssh, stitch.
+
+ π > ◒ DeepSeek/DeepSeek-v4.1-flash-1214-free > 📁 ~/AppData/Local/Temp ▶─────────────14%─────────────────────────────────────────────────╎─────────┃────────────200K─
+╰─                                                                                                                                        ⇧⇥ to change thinking effort
