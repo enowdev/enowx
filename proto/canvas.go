@@ -177,6 +177,10 @@ type CanvasCreateParams struct {
 	Source *CanvasSource `json:"source,omitempty"`
 }
 
+// CanvasOpSynced is the Op of a CanvasChange for a canvas whose files another host's
+// sync replaced: a view of it shows it anew.
+const CanvasOpSynced = "synced"
+
 // Edits of a canvas (CanvasEdit.Op).
 const (
 	CanvasOpMeta        = "meta"         // Title, Kind, Group, Projects (those set)
