@@ -139,15 +139,49 @@ func (s *Server) canvasShown(c proto.Canvas, op string, err error) (any, error) 
 	return c, nil
 }
 
-// canvasesChanged tells every app the canvases as they are now.
+// canvasesChanged tells every app the canvases as they are now, and the teams' sync.
 func (s *Server) canvasesChanged() {
+	s.canvasListChanged()
+	s.teamSync.kick()
+}
+
+// canvasListChanged tells every app the canvases as they are now.
+func (s *Server) canvasListChanged() {
 	if list, err := s.allCanvases(); err == nil {
 		for i := range list {
 			list[i].Paused = s.canvasState.isPaused(list[i].ID)
 		}
 		s.broadcast(proto.EventCanvasesChanged, list)
 	}
-	s.teamSync.kick()
+}
+
+// canvasesSynced tells every app of the canvases another host's sync changed (paths of
+// canvas/<id>/…, as syncApplied has them): the list, and each canvas that is still
+// there, for a view of it open. Nothing here is the user's edit, so the teams' sync
+// isn't kicked.
+func (s *Server) canvasesSynced(paths []string) {
+	var ids []string
+	for _, p := range paths {
+		rest, ok := strings.CutPrefix(p, "canvas/")
+		if !ok {
+			continue
+		}
+		if id, _, _ := strings.Cut(rest, "/"); id != "" && !slices.Contains(ids, id) {
+			ids = append(ids, id)
+		}
+	}
+	if len(ids) == 0 {
+		return
+	}
+	s.canvasListChanged()
+	for _, id := range ids {
+		if !validID(id) {
+			continue
+		}
+		if c, err := s.canvasFor(id).Get(id); err == nil {
+			s.broadcast(proto.EventCanvasChanged, proto.CanvasChange{Canvas: s.withState(c), Op: proto.CanvasOpSynced})
+		}
+	}
 }
 
 // canvasControl pauses, resumes or stops the agents designing a canvas:

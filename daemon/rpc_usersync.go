@@ -89,7 +89,7 @@ var syncHandlers = map[string]handler{
 }
 
 // syncApplied tells the apps what changed in the synced data, and the
-// notes and their groups again when they did.
+// notes and their groups, and the canvases, again when they did.
 func (s *Server) syncApplied(paths []string, from string) {
 	if len(paths) == 0 {
 		return
@@ -99,6 +99,9 @@ func (s *Server) syncApplied(paths []string, from string) {
 	s.synced(paths)
 	if slices.ContainsFunc(paths, func(p string) bool { return strings.HasPrefix(p, "notes/") }) {
 		s.groupsChanged(nil)
+	}
+	if slices.ContainsFunc(paths, func(p string) bool { return strings.HasPrefix(p, "canvas/") }) {
+		s.canvasesSynced(paths)
 	}
 	if slices.Contains(paths, "settings/traffic.json") {
 		s.capturePrefsChanged()
