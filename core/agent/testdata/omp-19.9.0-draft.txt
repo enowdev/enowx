@@ -1,0 +1,13 @@
+
+ Done.
+
+ Files changed
+ - Added: src/ui/Footer.astro, the footer for every page.
+ - Changed: src/layouts/Base.astro, which now uses it.
+
+ Checks
+ - typecheck: 0 errors. build: ok.
+
+                                                                                                                 🌐 FOOTER: Add the shared footer to every page
+ π > ◒ DeepSeek/DeepSeek-v4.1-flash-1214-free > 📁 ~/code/app > ⑂ main *3 ?1 > $0.02 ▶──────────────────32%─────────────────────╎─────┃────────200K─
+╰─ looks good, now check the settings page too
