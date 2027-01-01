@@ -2,6 +2,19 @@
 
 Each version's section is also what the app's update dialog shows.
 
+## 0.7.8
+
+OMP's composer is read for GOD of Agents, and Windows shows the app's own icon in the notification area.
+
+- **GOD of Agents reads OMP's empty composer** ([#73](https://github.com/enowdev/enowx/pull/73), by @jinkaka98). OMP draws its composer as a `╰─` gutter under its status band, which enowX didn't know, so lines for GOA waited for ever on it. An empty gutter, with OMP's own hints at its right, now reads as empty; a draft, a working row, a dialog or an approval still make lines wait.
+- **The Windows tray shows the app's icon** ([#72](https://github.com/enowdev/enowx/pull/72), by @Tiyouw). The notification area used the generated logo; it now uses the same artwork as the executable, scaled to 64 px, and the blue one in `make dev`'s app. macOS and Linux keep their icons.
+- Three tests that failed now and then on a slow machine no longer do.
+
+### What has been tested
+
+- OMP's composer against two real screens (idle, and a draft) and the cases around them: working rows, an overlay, approvals, a hint-like draft. The tray's scaling is tested on the artwork itself and on pixels of known coverage.
+- **The tray icon was not looked at on a Windows desktop**, only built and vetted for it; the composer was not run against a live OMP.
+
 ## 0.7.7
 
 Canvases from another host show up without a restart, Codex accounts stop sharing their databases, and Clean cache says where the rest of the disk went.
