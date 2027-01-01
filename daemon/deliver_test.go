@@ -48,10 +48,14 @@ func TestChatDeliveryTypesOnceAndHoldsBackEnter(t *testing.T) {
 	}
 
 	// Asked something as it settled, even answered by the Enter's time: not sent.
+	// As the paste settles: once its text shows, which a slow host may take longer
+	// to start than a fixed wait.
 	go func() {
-		time.Sleep(pasteSettle / 3)
+		for !strings.Contains(screenOf(t, srv, info.ID), "two") {
+			time.Sleep(2 * time.Millisecond)
+		}
 		_ = srv.sessions.SetState(sess, proto.StateWaiting)
-		time.Sleep(pasteSettle / 3)
+		time.Sleep(pasteSettle / 4)
 		_ = srv.sessions.SetState(sess, proto.StateDone)
 	}()
 	if _, err := c.Deliver(info.ID, "k2", "two", false); err == nil || !strings.Contains(err.Error(), "asking") {
