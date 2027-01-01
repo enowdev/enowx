@@ -158,9 +158,16 @@ func TestBashLeavesWhatItBackgrounded(t *testing.T) {
 	if time.Since(start) > 5*time.Second || r.Failed || !strings.Contains(r.Text, "background") {
 		t.Fatalf("%+v", r)
 	}
-	pid, err := strconv.Atoi(strings.Fields(r.Text)[0])
-	if err != nil {
-		t.Fatal(err)
+	// The loop's first "tick" can come before the call's own echo of the pid.
+	pid := 0
+	for _, f := range strings.Fields(r.Text) {
+		if n, err := strconv.Atoi(f); err == nil {
+			pid = n
+			break
+		}
+	}
+	if pid == 0 {
+		t.Fatalf("no pid in %q", r.Text)
 	}
 	defer syscall.Kill(pid, syscall.SIGKILL)
 	time.Sleep(300 * time.Millisecond)
