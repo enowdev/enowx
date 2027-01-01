@@ -44,7 +44,7 @@ func TestOMPComposer(t *testing.T) {
 		{"Windows, its ASCII key hint", ompOnWindows("", "Shift+Tab to change thinking effort"), true},
 		{"Windows, running agents hint", ompOnWindows("", "←← to see 2 running agents"), true},
 		{"Windows, ASCII running agents hint", ompOnWindows("", "Left Left to see 1 running agent"), true},
-		{"Windows, a draft", ompOnWindows("keren, cek juga footer di halaman /perusahaan", ""), false},
+		{"Windows, a draft", ompOnWindows("looks good, now check the settings page too", ""), false},
 		{"Windows, a draft that looks like a hint", ompOnWindows("draft to change thinking effort", ""), false},
 		{"working, starburst spinner", strings.Replace(ompOnWindows("", ""), "Connected to MCP servers: rea, ssh, stitch.", " ✶ 12s · Working…", 1), false},
 		{"working, its Stop key", strings.Replace(ompOnWindows("", ""), "Connected to MCP servers: rea, ssh, stitch.", " π > ◒ model · Working…                                    esc Stop", 1), false},

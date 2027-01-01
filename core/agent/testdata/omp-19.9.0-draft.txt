@@ -1,30 +1,13 @@
 
- Selesai.
+ Done.
 
- File dibuat/diubah
- - Baru: web/src/shared/ui/SiteFooter.astro — footer Stitch direplikasi persis (gradient, grid 5 kolom, brand + BrandMark, badge Google Play/App Store, 7 ikon sosial, 5
-   kolom tautan, bottom bar ■ #1E40AF, no-print).
- - Ubah: web/src/layouts/BaseLayout.astro — <footer> lama diganti <SiteFooter />, Poppins (600;700) ditambahkan ke Google Fonts, import ENV/BrandMark tak terpakai
-   dibuang.
- - Ubah: web/src/styles/global.css — tambah --font-poppins: "Poppins", sans-serif; di @theme.
+ Files changed
+ - Added: src/ui/Footer.astro, the footer for every page.
+ - Changed: src/layouts/Base.astro, which now uses it.
 
- Verifikasi
- - npm run typecheck: 0 errors, 0 warnings (15 hints existing).
- - npm run build: sukses, 15 halaman.
- - Visual (dev server port 4322, lalu dimatikan): / dan /loker footer tampil; desktop 5 kolom rasio 278/200/174/165/174px sesuai [1.6fr_1.15fr_1fr_0.95fr_1fr]; mobile
-   390px satu kolom tanpa overflow horizontal; font-poppins ter-resolve "Poppins, sans-serif"; bottom bar rgb(30,64,175); 7 ikon sosial; no-print aktif.
- - Docker: docker compose up -d --build sukses; kerjapintar-web | Up; curl http://localhost:4321/ → PT Lokatra Loyal Indonesia muncul (2×), /loker juga muncul.
+ Checks
+ - typecheck: 0 errors. build: ok.
 
- Catatan
- - FAQ (#faq), Syarat & Ketentuan (#syarat-ketentuan), dan 7 tautan sosial masih placeholder sesuai desain.
- - Kalkulator Gaji & Estimator Tarif mengarah ke /tools.
- - Badge Google Play mengikuti PUBLIC_PLAYSTORE_URL (span aria-disabled bila kosong); App Store selalu span + badge Soon.
- - Admin memakai AdminLayout, tidak berubah; tidak ada commit/branch yang disentuh.
- ⏱️ 6m3s · 57K tok · $0.02 this turn
-
- ※ recap: Footer global Stitch sudah diterapkan ke semua halaman via SiteFooter dan BaseLayout, build/typecheck hijau, cek visual mobile/desktop OK, Docker web sudah
- rebuild dan menyajikan footer baru. Tidak ada aksi lanjutan; tunggu instruksi berikutnya.
-
-                                                                                                                 🌐 FOOTER: Terapkan footer global Stitch ke semua halaman
- π > ◒ DeepSeek/DeepSeek-v4.1-flash-1214-free > 📁 ~/Documents/GitHub/kerjapintar > ⑂ main *35 ?11 > $0.02 ▶──────────────────32%─────────────────────╎─────┃────────200K─
-╰─ keren, cek juga footer di halaman /perusahaan, pastikan tab ?tab=create dan ?tab=profil tetap jalan.
+                                                                                                                 🌐 FOOTER: Add the shared footer to every page
+ π > ◒ DeepSeek/DeepSeek-v4.1-flash-1214-free > 📁 ~/code/app > ⑂ main *3 ?1 > $0.02 ▶──────────────────32%─────────────────────╎─────┃────────200K─
+╰─ looks good, now check the settings page too
